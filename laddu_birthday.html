@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday, Laddu ❤️</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Dancing+Script:wght@400;500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #1a0010;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  #bg {
+    position: fixed;
+    inset: 0;
+    background-image: url('/mnt/user-data/uploads/1775580959141_image.png');
+    background-size: cover;
+    background-position: center;
+    filter: brightness(0.55) saturate(1.2);
+    z-index: 0;
+    transform: scale(1.05);
+    animation: slowZoom 60s ease-in-out infinite alternate;
+  }
+
+  @keyframes slowZoom {
+    from { transform: scale(1.05); }
+    to   { transform: scale(1.15); }
+  }
+
+  /* Vignette overlay */
+  #vignette {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center,
+      transparent 30%,
+      rgba(10,0,8,0.55) 70%,
+      rgba(10,0,8,0.85) 100%);
+    z-index: 1;
+  }
+
+  /* Floating hearts */
+  #hearts-container {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .heart {
+    position: absolute;
+    bottom: -50px;
+    font-size: 1.2rem;
+    animation: floatHeart linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes floatHeart {
+    0%   { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.3; }
+    100% { transform: translateY(-110vh) rotate(25deg) scale(1.2); opacity: 0; }
+  }
+
+  /* Sparkle particles */
+  .sparkle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #ffb3c6;
+    animation: sparkleAnim ease-in-out infinite;
+    opacity: 0;
+  }
+
+  @keyframes sparkleAnim {
+    0%, 100% { opacity: 0; transform: scale(0); }
+    50% { opacity: 1; transform: scale(1.5); }
+  }
+
+  /* Main stage */
+  #stage {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .line {
+    text-align: center;
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 1.4s cubic-bezier(0.25,0.46,0.45,0.94),
+                transform 1.4s cubic-bezier(0.25,0.46,0.45,0.94);
+    margin: 0;
+    line-height: 1.5;
+    will-change: opacity, transform;
+  }
+
+  .line.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .line.fading {
+    opacity: 0;
+    transform: translateY(-18px);
+    transition: opacity 1s ease-in, transform 1s ease-in;
+  }
+
+  .line-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(2rem, 6vw, 3.8rem);
+    color: #ffe0ec;
+    text-shadow:
+      0 0 30px rgba(255,105,150,0.9),
+      0 0 60px rgba(255,60,100,0.5),
+      0 2px 4px rgba(0,0,0,0.6);
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+
+  .line-verse {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.05rem, 2.8vw, 1.65rem);
+    font-weight: 300;
+    font-style: italic;
+    color: rgba(255, 225, 235, 0.93);
+    text-shadow:
+      0 0 20px rgba(255,100,140,0.55),
+      0 1px 3px rgba(0,0,0,0.7);
+    max-width: 680px;
+    letter-spacing: 0.02em;
+  }
+
+  .line-verse.bold-verse {
+    font-style: normal;
+    font-weight: 400;
+    color: #ffd6e5;
+    font-size: clamp(1.1rem, 3vw, 1.8rem);
+  }
+
+  /* Progress bar */
+  #progress {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 180px;
+    height: 2px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 2px;
+    z-index: 20;
+    overflow: hidden;
+  }
+
+  #progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff6b8a, #ffb3c6);
+    border-radius: 2px;
+    transition: width 0.4s linear;
+    box-shadow: 0 0 6px rgba(255,107,138,0.8);
+  }
+
+  /* Music note indicator */
+  #music-note {
+    position: fixed;
+    top: 22px;
+    right: 26px;
+    font-size: 1.4rem;
+    z-index: 20;
+    opacity: 0.7;
+    animation: bounce 1.2s ease-in-out infinite alternate;
+    cursor: pointer;
+    color: #ffb3c6;
+    text-shadow: 0 0 10px rgba(255,100,140,0.8);
+  }
+
+  @keyframes bounce {
+    from { transform: translateY(0) rotate(-8deg); }
+    to   { transform: translateY(-5px) rotate(8deg); }
+  }
+
+  /* Date stamp */
+  #datestamp {
+    position: fixed;
+    bottom: 50px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    color: rgba(255,200,220,0.4);
+    z-index: 20;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+<div id="vignette"></div>
+<div id="hearts-container"></div>
+
+<div id="stage">
+  <p class="line" id="l0" style="margin-bottom:10px"></p>
+  <p class="line" id="l1"></p>
+</div>
+
+<div id="music-note" title="Music playing 🎵">♪</div>
+<div id="datestamp">forever & always</div>
+<div id="progress"><div id="progress-fill"></div></div>
+
+<script>
+// ── verses ──────────────────────────────────────────────
+const verses = [
+  { text: "Happy Birthday, Laddu ❤️",   cls: "line-title",       duration: 3500 },
+  { text: "From the very first moment,", cls: "line-verse",       duration: 2800 },
+  { text: "I've been quietly falling for you…", cls: "line-verse", duration: 3000 },
+  { text: "more than I ever expected.", cls: "line-verse",        duration: 2800 },
+  { text: "There's something about you —", cls: "line-verse",    duration: 2600 },
+  { text: "the way you talk, the way you exist —", cls: "line-verse", duration: 3000 },
+  { text: "that just stays with me.", cls: "line-verse",         duration: 2600 },
+  { text: "You've become more than just a person in my life…", cls: "line-verse", duration: 3200 },
+  { text: "you've become my habit, my comfort,", cls: "line-verse bold-verse", duration: 3000 },
+  { text: "my everyday thought.", cls: "line-verse bold-verse",   duration: 2600 },
+  { text: "Honestly, not even a single day feels complete", cls: "line-verse", duration: 3000 },
+  { text: "without seeing you or hearing from you.", cls: "line-verse", duration: 2800 },
+  { text: "If love had a rhythm, it would sound like this —", cls: "line-verse", duration: 3200 },
+  { text: "soft, constant, and always returning to you.", cls: "line-verse bold-verse", duration: 3400 },
+  { text: "I'll be there till the end, no matter what.", cls: "line-verse bold-verse", duration: 3400 },
+  { text: "Happy Birthday once again, my Laddu 🎂✨", cls: "line-title", duration: 3800 },
+  { text: "You're not just special…", cls: "line-verse",          duration: 2800 },
+  { text: "you're everything I didn't know I needed.", cls: "line-verse bold-verse", duration: 4000 },
+];
+
+// ── floating hearts ──────────────────────────────────────
+const hc = document.getElementById('hearts-container');
+const heartEmojis = ['❤️','🩷','💕','💖','💗','💓','🌸'];
+
+function spawnHeart() {
+  const h = document.createElement('div');
+  h.className = 'heart';
+  h.textContent = heartEmojis[Math.floor(Math.random()*heartEmojis.length)];
+  h.style.left = Math.random()*100 + 'vw';
+  h.style.fontSize = (0.8 + Math.random()*1.4) + 'rem';
+  const dur = 7 + Math.random()*8;
+  h.style.animationDuration = dur + 's';
+  h.style.animationDelay = Math.random()*4 + 's';
+  hc.appendChild(h);
+  setTimeout(() => h.remove(), (dur + 4)*1000);
+}
+
+function spawnSparkle() {
+  const s = document.createElement('div');
+  s.className = 'sparkle';
+  s.style.left = Math.random()*100 + 'vw';
+  s.style.top  = Math.random()*100 + 'vh';
+  const dur = 2 + Math.random()*3;
+  s.style.animationDuration = dur + 's';
+  s.style.animationDelay = Math.random()*2 + 's';
+  s.style.width = s.style.height = (2 + Math.random()*3) + 'px';
+  s.style.background = ['#ffb3c6','#ffd6e5','#ff8fab','#fff0f5'][Math.floor(Math.random()*4)];
+  hc.appendChild(s);
+  setTimeout(() => s.remove(), (dur + 2)*1000);
+}
+
+setInterval(spawnHeart, 900);
+setInterval(spawnSparkle, 400);
+
+// ── lofi audio via Web Audio API ──────────────────────────
+let audioCtx, musicStarted = false;
+
+function startMusic() {
+  if (musicStarted) return;
+  musicStarted = true;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  const master = audioCtx.createGain();
+  master.gain.setValueAtTime(0, audioCtx.currentTime);
+  master.gain.linearRampToValueAtTime(0.18, audioCtx.currentTime + 4);
+  master.connect(audioCtx.destination);
+
+  // Reverb convolver for lush sound
+  const convolver = audioCtx.createConvolver();
+  const reverbLen = audioCtx.sampleRate * 3;
+  const reverbBuf = audioCtx.createBuffer(2, reverbLen, audioCtx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const ch = reverbBuf.getChannelData(c);
+    for (let i = 0; i < reverbLen; i++) {
+      ch[i] = (Math.random()*2-1) * Math.pow(1 - i/reverbLen, 2.5);
+    }
+  }
+  convolver.buffer = reverbBuf;
+
+  const reverbGain = audioCtx.createGain();
+  reverbGain.gain.value = 0.5;
+  convolver.connect(reverbGain);
+  reverbGain.connect(master);
+
+  const dryGain = audioCtx.createGain();
+  dryGain.gain.value = 0.5;
+  dryGain.connect(master);
+
+  // Low-pass filter for that lofi warmth
+  const lpf = audioCtx.createBiquadFilter();
+  lpf.type = 'lowpass';
+  lpf.frequency.value = 2800;
+  lpf.Q.value = 0.8;
+  lpf.connect(dryGain);
+  lpf.connect(convolver);
+
+  // Soft pad chords — Am / F / C / G loop
+  const chordSeq = [
+    [220, 261.63, 329.63],    // Am
+    [174.61, 220, 261.63],    // F
+    [261.63, 329.63, 392],    // C
+    [196, 246.94, 293.66],    // G
+  ];
+
+  let now = audioCtx.currentTime + 0.3;
+  const beatLen = 3.8;
+  const totalBeats = 18;
+
+  for (let b = 0; b < totalBeats; b++) {
+    const chord = chordSeq[b % chordSeq.length];
+    chord.forEach(freq => {
+      // Sine wave pad
+      const osc = audioCtx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+
+      // Slight detune for warmth
+      const osc2 = audioCtx.createOscillator();
+      osc2.type = 'triangle';
+      osc2.frequency.value = freq * 1.003;
+
+      const env = audioCtx.createGain();
+      env.gain.setValueAtTime(0, now);
+      env.gain.linearRampToValueAtTime(0.08, now + 0.25);
+      env.gain.linearRampToValueAtTime(0.055, now + beatLen * 0.5);
+      env.gain.linearRampToValueAtTime(0, now + beatLen * 0.95);
+
+      osc.connect(env); osc2.connect(env); env.connect(lpf);
+      osc.start(now); osc.stop(now + beatLen);
+      osc2.start(now); osc2.stop(now + beatLen);
+    });
+    now += beatLen;
+  }
+
+  // Soft kick-like low thud
+  function kick(t) {
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(90, t);
+    osc.frequency.exponentialRampToValueAtTime(40, t + 0.15);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.35, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    osc.connect(g); g.connect(master);
+    osc.start(t); osc.stop(t + 0.25);
+  }
+
+  // Hi-hat shimmer
+  function hihat(t, vol=0.03) {
+    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate*0.06, audioCtx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    const hpf = audioCtx.createBiquadFilter();
+    hpf.type='highpass'; hpf.frequency.value=8000;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t+0.055);
+    src.connect(hpf); hpf.connect(g); g.connect(master);
+    src.start(t); src.stop(t+0.06);
+  }
+
+  // Pattern: kick on 1&3, hat on every beat
+  let pt = audioCtx.currentTime + 0.5;
+  const swing = 0.42;
+  for (let i=0; i<70; i++) {
+    const isKick = i%4===0 || i%4===2;
+    if (isKick) kick(pt);
+    hihat(pt, i%2===0 ? 0.04 : 0.02);
+    if (i%2===1) hihat(pt + swing*0.18, 0.015);
+    pt += swing;
+  }
+
+  // Gentle melody on top (high notes)
+  const melody = [523.25,587.33,659.25,587.33,523.25,493.88,440,493.88,523.25,587.33,659.25,784,659.25,587.33,523.25,493.88];
+  let mt = audioCtx.currentTime + 1.5;
+  melody.forEach(freq => {
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0,mt);
+    g.gain.linearRampToValueAtTime(0.045, mt+0.1);
+    g.gain.linearRampToValueAtTime(0, mt+0.55);
+    osc.connect(g); g.connect(lpf);
+    osc.start(mt); osc.stop(mt+0.6);
+    mt += 0.75;
+  });
+}
+
+document.addEventListener('click', startMusic, {once:true});
+setTimeout(startMusic, 800);
+
+// ── verse sequencer ──────────────────────────────────────
+const l0 = document.getElementById('l0');
+const l1 = document.getElementById('l1');
+const progressFill = document.getElementById('progress-fill');
+
+let currentIdx = 0;
+const totalDuration = verses.reduce((s,v)=>s+v.duration,0);
+let elapsed = 0;
+
+function showVerse(idx) {
+  if (idx >= verses.length) {
+    // loop back after pause
+    setTimeout(() => {
+      elapsed = 0;
+      currentIdx = 0;
+      showVerse(0);
+    }, 3000);
+    return;
+  }
+
+  const v = verses[idx];
+
+  // fade out old line
+  l0.classList.remove('visible');
+  l0.classList.add('fading');
+
+  setTimeout(() => {
+    l0.className = 'line';
+    l0.textContent = v.text;
+    void l0.offsetWidth; // reflow
+    l0.className = 'line ' + v.cls;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        l0.classList.add('visible');
+      });
+    });
+  }, 600);
+
+  // update progress
+  const pct = Math.min((elapsed / totalDuration) * 100, 100);
+  progressFill.style.width = pct + '%';
+
+  elapsed += v.duration;
+
+  setTimeout(() => {
+    currentIdx++;
+    showVerse(currentIdx);
+  }, v.duration);
+}
+
+showVerse(0);
+</script>
+</body>
+</html>
